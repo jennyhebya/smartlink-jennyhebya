@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smartlink Generator</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="MyWebSite" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+    }
+    form {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background-color: #0077ff;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      border: none;
+    }
+    button:hover {
+      background-color: #005ecc;
+    }
+    #result {
+      margin-top: 25px;
+      word-break: break-word;
+    }
+    #result a {
+      display: block;
+      margin-top: 8px;
+      color: #0077ff;
+      text-decoration: none;
+    }
+    #result a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h1>Smartlink Generator</h1>
+
+  <form id="smartlinkForm">
+    <input type="text" name="title" placeholder="Title (optional)" />
+    <input type="url" name="image" placeholder="Image URL (required)" required />
+    <input type="url" name="target" placeholder="Target URL (required)" required />
+    <input type="number" name="count" placeholder="How many links? (1-10)" min="1" max="10" value="1" required />
+    <button type="submit">Generate</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    const AUTH_USERNAME = "admin";  // sesuaikan username
+    const AUTH_PASSWORD = "rahasia123"; // sesuaikan password
+
+    const form = document.getElementById("smartlinkForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+
+      const response = await fetch("/", {
+        method: "POST",
+        headers: {
+          "Authorization": "Basic " + btoa(`${AUTH_USERNAME}:${AUTH_PASSWORD}`)
+        },
+        body: formData
+      });
+
+      const json = await response.json();
+
+      if (json.error) {
+        result.textContent = "❌ " + json.error;
+      } else {
+        result.innerHTML = "<b>✅ Smartlink Generated:</b><br>" +
+          json.links.map(link => `<a href="${link}" target="_blank">${link}</a>`).join("");
+      }
+    });
+  </script>
+</body>
+</html>
